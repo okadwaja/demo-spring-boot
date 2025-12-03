@@ -1,48 +1,48 @@
 package com.example.demo.service;
 
-import com.example.demo.model.Product;
-import com.example.demo.dto.ProductDto;
-import com.example.demo.repository.ProductRepository;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
-import java.util.List;
+
+import com.example.demo.dto.ProductDto;
+import com.example.demo.model.Product;
+import com.example.demo.repository.ProductRepository;
 
 @Service
 public class ProductService {
-    
-    private final ProductRepository repository;
 
-    public ProductService(ProductRepository repository) {
-        this.repository = repository;
+    private final ProductRepository repo;
+
+    public ProductService(ProductRepository repo) {
+        this.repo = repo;
     }
 
     public List<Product> getAll() {
-        return repository.findAll();
+        return repo.findAll();
     }
 
     public Product create(ProductDto dto) {
-        Product product = new Product(null, dto.getName(), dto.getPrice());
-        return repository.save(product);
+        Product p = new Product(null, dto.getName(), dto.getPrice());
+        return repo.save(p);
     }
 
     public Product getById(Long id) {
-        return repository.findById(id);
+        return repo.findById(id).orElse(null);
     }
 
     public Product update(Long id, ProductDto dto) {
-        Product existing = repository.findById(id);
-        if (existing == null) {
-            return null;
-        }
-        existing.setName(dto.getName());
-        existing.setPrice(dto.getPrice());
-        return existing;
+        Product p = repo.findById(id).orElse(null);
+        if (p == null) return null;
+
+        p.setName(dto.getName());
+        p.setPrice(dto.getPrice());
+
+        return repo.save(p);
     }
 
     public boolean delete(Long id) {
-        Product existing = repository.findById(id);
-        if (existing == null) return false;
-        repository.delete(id);
+        if (!repo.existsById(id)) return false;
+        repo.deleteById(id);
         return true;
     }
 }
